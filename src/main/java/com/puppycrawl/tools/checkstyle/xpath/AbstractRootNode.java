@@ -19,13 +19,12 @@
 
 package com.puppycrawl.tools.checkstyle.xpath;
 
-import com.puppycrawl.tools.checkstyle.xpath.iterators.DescendantIterator;
+
 import net.sf.saxon.Configuration;
 import net.sf.saxon.om.AxisInfo;
 import net.sf.saxon.om.GenericTreeInfo;
 import net.sf.saxon.om.NamespaceUri;
 import net.sf.saxon.om.NodeInfo;
-import net.sf.saxon.tree.iter.ArrayIterator;
 import net.sf.saxon.tree.iter.AxisIterator;
 import net.sf.saxon.tree.iter.EmptyIterator;
 import net.sf.saxon.tree.iter.SingleNodeIterator;
@@ -38,9 +37,6 @@ public abstract class AbstractRootNode extends AbstractNode {
 
     /** Name of the root element. */
     private static final String ROOT_NAME = "ROOT";
-
-    /** Constant for optimization. */
-    private static final AbstractNode[] EMPTY_ABSTRACT_NODE_ARRAY = new AbstractNode[0];
 
     /**
      * Creates a new {@code AbstractRootNode} instance.
@@ -134,23 +130,13 @@ public abstract class AbstractRootNode extends AbstractNode {
             case AxisInfo.ANCESTOR_OR_SELF,
                  AxisInfo.SELF -> SingleNodeIterator.makeIterator(this);
 
-            case AxisInfo.CHILD -> {
-                if (hasChildNodes()) {
-                    yield new ArrayIterator.OfNodes<>(
-                            getChildren().toArray(EMPTY_ABSTRACT_NODE_ARRAY));
-                }
-                yield EmptyIterator.ofNodes();
-            }
+            // New Factory
+            case AxisInfo.CHILD -> AxisIteratorFactory.createChildIterator(this);
 
-            case AxisInfo.DESCENDANT -> {
-                if (hasChildNodes()) {
-                    yield new DescendantIterator(this, DescendantIterator.StartWith.CHILDREN);
-                }
-                yield EmptyIterator.ofNodes();
-            }
+            case AxisInfo.DESCENDANT -> AxisIteratorFactory.createDescendantIterator(this);
 
             case AxisInfo.DESCENDANT_OR_SELF ->
-                new DescendantIterator(this, DescendantIterator.StartWith.CURRENT_NODE);
+                AxisIteratorFactory.createDescendantOrSelfIterator(this);
 
             default -> throw throwUnsupportedOperationException();
         };
