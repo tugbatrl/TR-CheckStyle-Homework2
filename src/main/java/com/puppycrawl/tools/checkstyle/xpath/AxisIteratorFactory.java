@@ -20,10 +20,13 @@
 package com.puppycrawl.tools.checkstyle.xpath;
 
 import com.puppycrawl.tools.checkstyle.xpath.iterators.DescendantIterator;
+import com.puppycrawl.tools.checkstyle.xpath.iterators.FollowingIterator;
+import com.puppycrawl.tools.checkstyle.xpath.iterators.PrecedingIterator;
 
 import net.sf.saxon.tree.iter.ArrayIterator;
 import net.sf.saxon.tree.iter.AxisIterator;
 import net.sf.saxon.tree.iter.EmptyIterator;
+import net.sf.saxon.tree.util.Navigator;
 
 // New Factory
 /**
@@ -87,5 +90,36 @@ public final class AxisIteratorFactory {
     public static AxisIterator createDescendantOrSelfIterator(AbstractNode node) {
         return new DescendantIterator(node, DescendantIterator.StartWith.CURRENT_NODE);
     }
+
+        /**
+         * Creates the iterator for the ancestor and ancestor-or-self axes.
+         *
+         * @param node the node whose ancestors are iterated
+         * @param includeSelf whether the node itself is included in the iteration
+         * @return iterator over the ancestors
+         */
+        public static AxisIterator createAncestorIterator(AbstractNode node, boolean includeSelf) {
+            return new Navigator.AncestorEnumeration(node, includeSelf);
+        }
+    
+        /**
+         * Creates the iterator for the following axis.
+         *
+         * @param node the node to start from
+         * @return iterator over the nodes that follow the given node in document order
+         */
+        public static AxisIterator createFollowingIterator(AbstractNode node) {
+            return new FollowingIterator(node);
+        }
+    
+        /**
+         * Creates the iterator for the preceding axis.
+         *
+         * @param node the node to start from
+         * @return iterator over the nodes that precede the given node in document order
+         */
+        public static AxisIterator createPrecedingIterator(AbstractNode node) {
+            return new PrecedingIterator(node);
+        }
 
 }

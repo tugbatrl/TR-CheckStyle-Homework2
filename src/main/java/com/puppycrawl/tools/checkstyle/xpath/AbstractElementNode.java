@@ -23,10 +23,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import com.puppycrawl.tools.checkstyle.xpath.iterators.DescendantIterator;
-import com.puppycrawl.tools.checkstyle.xpath.iterators.FollowingIterator;
-import com.puppycrawl.tools.checkstyle.xpath.iterators.PrecedingIterator;
 import com.puppycrawl.tools.checkstyle.xpath.iterators.ReverseListIterator;
+
 import net.sf.saxon.om.AxisInfo;
 import net.sf.saxon.om.NamespaceUri;
 import net.sf.saxon.om.NodeInfo;
@@ -34,7 +32,6 @@ import net.sf.saxon.tree.iter.ArrayIterator;
 import net.sf.saxon.tree.iter.AxisIterator;
 import net.sf.saxon.tree.iter.EmptyIterator;
 import net.sf.saxon.tree.iter.SingleNodeIterator;
-import net.sf.saxon.tree.util.Navigator;
 import net.sf.saxon.type.Type;
 
 /**
@@ -206,30 +203,21 @@ public abstract class AbstractElementNode extends AbstractNode {
     @Override
     public AxisIterator iterateAxis(int axisNumber) {
         return switch (axisNumber) {
-            case AxisInfo.ANCESTOR -> new Navigator.AncestorEnumeration(this, false);
-            case AxisInfo.ANCESTOR_OR_SELF -> new Navigator.AncestorEnumeration(this, true);
+            // New Factory
+            case AxisInfo.ANCESTOR -> AxisIteratorFactory.createAncestorIterator(this, false);
+            case AxisInfo.ANCESTOR_OR_SELF ->
+                AxisIteratorFactory.createAncestorIterator(this, true);
             case AxisInfo.ATTRIBUTE -> SingleNodeIterator.makeIterator(getAttributeNode());
-            case AxisInfo.CHILD -> {
-                if (hasChildNodes()) {
-                    yield new ArrayIterator.OfNodes<>(
-                            getChildren().toArray(EMPTY_ABSTRACT_NODE_ARRAY));
-                }
-                yield EmptyIterator.ofNodes();
-            }
-            case AxisInfo.DESCENDANT -> {
-                if (hasChildNodes()) {
-                    yield new DescendantIterator(this, DescendantIterator.StartWith.CHILDREN);
-                }
-                yield EmptyIterator.ofNodes();
-            }
+            case AxisInfo.CHILD -> AxisIteratorFactory.createChildIterator(this);
+            case AxisInfo.DESCENDANT -> AxisIteratorFactory.createDescendantIterator(this);
             case AxisInfo.DESCENDANT_OR_SELF ->
-                new DescendantIterator(this, DescendantIterator.StartWith.CURRENT_NODE);
+                AxisIteratorFactory.createDescendantOrSelfIterator(this);
             case AxisInfo.PARENT -> SingleNodeIterator.makeIterator(parent);
             case AxisInfo.SELF -> SingleNodeIterator.makeIterator(this);
             case AxisInfo.FOLLOWING_SIBLING -> getFollowingSiblingsIterator();
             case AxisInfo.PRECEDING_SIBLING -> getPrecedingSiblingsIterator();
-            case AxisInfo.FOLLOWING -> new FollowingIterator(this);
-            case AxisInfo.PRECEDING -> new PrecedingIterator(this);
+            case AxisInfo.FOLLOWING -> AxisIteratorFactory.createFollowingIterator(this);
+            case AxisInfo.PRECEDING -> AxisIteratorFactory.createPrecedingIterator(this);
             default -> throw throwUnsupportedOperationException();
         };
     }
