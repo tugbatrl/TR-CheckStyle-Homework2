@@ -19,15 +19,12 @@
 
 package com.puppycrawl.tools.checkstyle.xpath;
 
-
 import net.sf.saxon.Configuration;
 import net.sf.saxon.om.AxisInfo;
 import net.sf.saxon.om.GenericTreeInfo;
 import net.sf.saxon.om.NamespaceUri;
 import net.sf.saxon.om.NodeInfo;
 import net.sf.saxon.tree.iter.AxisIterator;
-import net.sf.saxon.tree.iter.EmptyIterator;
-import net.sf.saxon.tree.iter.SingleNodeIterator;
 import net.sf.saxon.type.Type;
 
 /**
@@ -119,18 +116,18 @@ public abstract class AbstractRootNode extends AbstractNode {
      */
     @Override
     public AxisIterator iterateAxis(int axisNumber) {
-        return switch (axisNumber) {
+            return switch (axisNumber) {
+            // New Factory
             case AxisInfo.ANCESTOR,
                  AxisInfo.PARENT,
                  AxisInfo.FOLLOWING,
                  AxisInfo.FOLLOWING_SIBLING,
                  AxisInfo.PRECEDING,
-                 AxisInfo.PRECEDING_SIBLING -> EmptyIterator.ofNodes();
+                 AxisInfo.PRECEDING_SIBLING -> AxisIteratorFactory.createEmptyIterator();
 
             case AxisInfo.ANCESTOR_OR_SELF,
-                 AxisInfo.SELF -> SingleNodeIterator.makeIterator(this);
+                 AxisInfo.SELF -> AxisIteratorFactory.createSingleNodeIterator(this);
 
-            // New Factory
             case AxisInfo.CHILD -> AxisIteratorFactory.createChildIterator(this);
 
             case AxisInfo.DESCENDANT -> AxisIteratorFactory.createDescendantIterator(this);

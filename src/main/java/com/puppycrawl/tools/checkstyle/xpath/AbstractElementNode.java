@@ -19,19 +19,12 @@
 
 package com.puppycrawl.tools.checkstyle.xpath;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
-
-import com.puppycrawl.tools.checkstyle.xpath.iterators.ReverseListIterator;
 
 import net.sf.saxon.om.AxisInfo;
 import net.sf.saxon.om.NamespaceUri;
 import net.sf.saxon.om.NodeInfo;
-import net.sf.saxon.tree.iter.ArrayIterator;
 import net.sf.saxon.tree.iter.AxisIterator;
-import net.sf.saxon.tree.iter.EmptyIterator;
-import net.sf.saxon.tree.iter.SingleNodeIterator;
 import net.sf.saxon.type.Type;
 
 /**
@@ -41,9 +34,6 @@ public abstract class AbstractElementNode extends AbstractNode {
 
     /** String literal for text attribute. */
     protected static final String TEXT_ATTRIBUTE_NAME = "text";
-
-    /** Constant for optimization. */
-    private static final AbstractNode[] EMPTY_ABSTRACT_NODE_ARRAY = new AbstractNode[0];
 
     /** Holder value for lazy creation of attribute node. */
     private static final AttributeNode ATTRIBUTE_NODE_UNINITIALIZED = new AttributeNode(null, null);
@@ -202,88 +192,30 @@ public abstract class AbstractElementNode extends AbstractNode {
      */
     @Override
     public AxisIterator iterateAxis(int axisNumber) {
-        return switch (axisNumber) {
-            // New Factory
-            case AxisInfo.ANCESTOR -> AxisIteratorFactory.createAncestorIterator(this, false);
-            case AxisInfo.ANCESTOR_OR_SELF ->
+            return switch (axisNumber) {
+                // New Factory
+                case AxisInfo.ANCESTOR -> AxisIteratorFactory.createAncestorIterator(this, false);
+                case AxisInfo.ANCESTOR_OR_SELF ->
                 AxisIteratorFactory.createAncestorIterator(this, true);
-            case AxisInfo.ATTRIBUTE -> SingleNodeIterator.makeIterator(getAttributeNode());
-            case AxisInfo.CHILD -> AxisIteratorFactory.createChildIterator(this);
-            case AxisInfo.DESCENDANT -> AxisIteratorFactory.createDescendantIterator(this);
-            case AxisInfo.DESCENDANT_OR_SELF ->
+                case AxisInfo.ATTRIBUTE ->
+                AxisIteratorFactory.createSingleNodeIterator(getAttributeNode());
+                case AxisInfo.CHILD -> AxisIteratorFactory.createChildIterator(this);
+                case AxisInfo.DESCENDANT -> AxisIteratorFactory.createDescendantIterator(this);
+                case AxisInfo.DESCENDANT_OR_SELF ->
                 AxisIteratorFactory.createDescendantOrSelfIterator(this);
-            case AxisInfo.PARENT -> SingleNodeIterator.makeIterator(parent);
-            case AxisInfo.SELF -> SingleNodeIterator.makeIterator(this);
-            case AxisInfo.FOLLOWING_SIBLING -> getFollowingSiblingsIterator();
-            case AxisInfo.PRECEDING_SIBLING -> getPrecedingSiblingsIterator();
-            case AxisInfo.FOLLOWING -> AxisIteratorFactory.createFollowingIterator(this);
-            case AxisInfo.PRECEDING -> AxisIteratorFactory.createPrecedingIterator(this);
-            default -> throw throwUnsupportedOperationException();
-        };
+                case AxisInfo.PARENT -> AxisIteratorFactory.createSingleNodeIterator(parent);
+                case AxisInfo.SELF -> AxisIteratorFactory.createSingleNodeIterator(this);
+                case AxisInfo.FOLLOWING_SIBLING ->
+                AxisIteratorFactory.createFollowingSiblingsIterator(parent, indexAmongSiblings);
+                case AxisInfo.PRECEDING_SIBLING ->
+                AxisIteratorFactory.createPrecedingSiblingsIterator(parent, indexAmongSiblings);
+                case AxisInfo.FOLLOWING -> AxisIteratorFactory.createFollowingIterator(this);
+                case AxisInfo.PRECEDING -> AxisIteratorFactory.createPrecedingIterator(this);
+                default -> throw throwUnsupportedOperationException();
+                };
     }
 
-    /**
-     * Returns preceding sibling axis iterator.
-     *
-     * <p>Reason of suppression for resource, IOResourceOpenedButNotSafelyClosed:
-     * {@link AxisIterator} implements {@link java.io.Closeable} interface,
-     * but none of the subclasses of the {@code AxisIterator}
-     * class has non-empty {@code close()} method.
-     *
-     * @return iterator
-     */
-    private AxisIterator getPrecedingSiblingsIterator() {
-        final AxisIterator result;
-        if (indexAmongSiblings == 0) {
-            result = EmptyIterator.ofNodes();
-        }
-        else {
-            result = new ReverseListIterator(getPrecedingSiblings());
-        }
-        return result;
-    }
 
-    /**
-     * Returns following sibling axis iterator.
-     *
-     * <p>Reason of suppression for resource, IOResourceOpenedButNotSafelyClosed:
-     * {@link AxisIterator} implements {@link java.io.Closeable} interface,
-     * but none of the subclasses of the {@code AxisIterator}
-     * class has non-empty {@code close()} method.
-     *
-     * @return iterator
-     */
-    private AxisIterator getFollowingSiblingsIterator() {
-        final AxisIterator result;
-        if (indexAmongSiblings == parent.getChildren().size() - 1) {
-            result = EmptyIterator.ofNodes();
-        }
-        else {
-            result = new ArrayIterator.OfNodes<>(
-                    getFollowingSiblings().toArray(EMPTY_ABSTRACT_NODE_ARRAY));
-        }
-        return result;
-    }
-
-    /**
-     * Returns following siblings of the current node.
-     *
-     * @return siblings
-     */
-    private List<AbstractNode> getFollowingSiblings() {
-        final List<AbstractNode> siblings = parent.getChildren();
-        return siblings.subList(indexAmongSiblings + 1, siblings.size());
-    }
-
-    /**
-     * Returns preceding siblings of the current node.
-     *
-     * @return siblings
-     */
-    private List<AbstractNode> getPrecedingSiblings() {
-        final List<AbstractNode> siblings = parent.getChildren();
-        return Collections.unmodifiableList(siblings.subList(0, indexAmongSiblings));
-    }
 
     /**
      * Checks if token type supports {@code @text} attribute,
