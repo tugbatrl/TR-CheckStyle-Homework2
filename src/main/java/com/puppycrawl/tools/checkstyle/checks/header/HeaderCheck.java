@@ -55,7 +55,7 @@ public class HeaderCheck extends AbstractHeaderCheck {
      */
     public static final String MSG_MISMATCH = "header.mismatch";
 
-       /** Specifies the line numbers to ignore when matching lines in a content of headerFile. */
+    /** Specifies the line numbers to ignore when matching lines in a content of headerFile. */
     private BitSet ignoreLines = new BitSet();
 
     /** New Strategy: the concrete strategy that compares header lines literally. */

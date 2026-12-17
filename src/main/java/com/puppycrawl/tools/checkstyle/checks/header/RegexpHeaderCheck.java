@@ -49,7 +49,7 @@ public class RegexpHeaderCheck extends AbstractHeaderCheck {
      */
     public static final String MSG_HEADER_MISMATCH = "header.mismatch";
 
-       /** Specify the line numbers to repeat (zero or more times). */
+    /** Specify the line numbers to repeat (zero or more times). */
     private BitSet multiLines = new BitSet();
 
     /** New Strategy: the concrete strategy that matches header lines as regexps. */
@@ -84,7 +84,6 @@ public class RegexpHeaderCheck extends AbstractHeaderCheck {
         // New Strategy: pass the setting to the strategy
         regexpStrategy.setMultiLines(multiLines);
     }
-    
     /**
      * Setter to define the required header specified inline.
      * Individual header lines must be separated by the string {@code "\n"}

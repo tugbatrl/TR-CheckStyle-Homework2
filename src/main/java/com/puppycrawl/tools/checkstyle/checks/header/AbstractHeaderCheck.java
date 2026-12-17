@@ -199,7 +199,6 @@ public abstract class AbstractHeaderCheck extends AbstractFileSetCheck
             headerMatchStrategy.prepareHeader(getHeaderLines());
         }
     }
-    
     /**
      * New Strategy: delegates the header check of a file to the strategy.
      *
