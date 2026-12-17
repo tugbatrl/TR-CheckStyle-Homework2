@@ -26,7 +26,7 @@ import com.puppycrawl.tools.checkstyle.xpath.iterators.XpathAxisIterator;
 /**
  * Creates the iterator of the preceding axis.
  */
-public final class PrecedingIteratorFactory extends AxisIteratorFactory {
+public final class PrecedingIteratorFactory implements AxisIteratorFactory {
 
     @Override
     public XpathAxisIterator create(AbstractNode node) {

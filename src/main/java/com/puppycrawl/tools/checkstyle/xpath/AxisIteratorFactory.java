@@ -23,10 +23,10 @@ import com.puppycrawl.tools.checkstyle.xpath.iterators.XpathAxisIterator;
 
 // New Factory
 /**
- * Creator of the factory method pattern. Every subclass decides
+ * Creator of the factory method pattern. Every implementation decides
  * which kind of axis iterator it creates.
  */
-public abstract class AxisIteratorFactory {
+public interface AxisIteratorFactory {
 
     /**
      * Factory method that creates an axis iterator.
@@ -34,6 +34,6 @@ public abstract class AxisIteratorFactory {
      * @param node the node to start the iteration from
      * @return the created iterator
      */
-    public abstract XpathAxisIterator create(AbstractNode node);
+    XpathAxisIterator create(AbstractNode node);
 
 }
