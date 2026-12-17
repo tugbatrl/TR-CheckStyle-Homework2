@@ -19,173 +19,21 @@
 
 package com.puppycrawl.tools.checkstyle.xpath;
 
-import java.util.Collections;
-import java.util.List;
-
-import com.puppycrawl.tools.checkstyle.xpath.iterators.DescendantIterator;
-import com.puppycrawl.tools.checkstyle.xpath.iterators.FollowingIterator;
-import com.puppycrawl.tools.checkstyle.xpath.iterators.PrecedingIterator;
-import com.puppycrawl.tools.checkstyle.xpath.iterators.ReverseListIterator;
-import net.sf.saxon.om.NodeInfo;
-import net.sf.saxon.tree.iter.ArrayIterator;
-import net.sf.saxon.tree.iter.AxisIterator;
-import net.sf.saxon.tree.iter.EmptyIterator;
-import net.sf.saxon.tree.iter.SingleNodeIterator;
-import net.sf.saxon.tree.util.Navigator;
+import com.puppycrawl.tools.checkstyle.xpath.iterators.XpathAxisIterator;
 
 // New Factory
 /**
- * Factory that creates axis iterators for XPath nodes.
- * Node classes ask this factory for an iterator instead of
- * creating the iterator objects themselves.
+ * Creator of the factory method pattern. Every subclass decides
+ * which kind of axis iterator it creates.
  */
-public final class AxisIteratorFactory {
-
-    /** Constant for optimization. */
-    private static final AbstractNode[] EMPTY_ABSTRACT_NODE_ARRAY = new AbstractNode[0];
+public abstract class AxisIteratorFactory {
 
     /**
-     * Prevents instantiation, all methods are static.
-     */
-    private AxisIteratorFactory() {
-        // no code
-    }
-
-    /**
-     * Creates the iterator for the child axis.
+     * Factory method that creates an axis iterator.
      *
-     * @param node the node whose children are iterated
-     * @return iterator over the children, empty if there are none
+     * @param node the node to start the iteration from
+     * @return the created iterator
      */
-    public static AxisIterator createChildIterator(AbstractNode node) {
-        final AxisIterator result;
-        if (node.hasChildNodes()) {
-            result = new ArrayIterator.OfNodes<>(
-                    node.getChildren().toArray(EMPTY_ABSTRACT_NODE_ARRAY));
-        }
-        else {
-            result = EmptyIterator.ofNodes();
-        }
-        return result;
-    }
-
-    /**
-     * Creates the iterator for the descendant axis.
-     *
-     * @param node the node whose descendants are iterated
-     * @return iterator over the descendants, empty if there are none
-     */
-    public static AxisIterator createDescendantIterator(AbstractNode node) {
-        final AxisIterator result;
-        if (node.hasChildNodes()) {
-            result = new DescendantIterator(node, DescendantIterator.StartWith.CHILDREN);
-        }
-        else {
-            result = EmptyIterator.ofNodes();
-        }
-        return result;
-    }
-
-    /**
-     * Creates the iterator for the descendant-or-self axis.
-     *
-     * @param node the node to start from, it is included in the iteration
-     * @return iterator over the node itself and its descendants
-     */
-    public static AxisIterator createDescendantOrSelfIterator(AbstractNode node) {
-        return new DescendantIterator(node, DescendantIterator.StartWith.CURRENT_NODE);
-    }
-
-        /**
-         * Creates the iterator for the ancestor and ancestor-or-self axes.
-         *
-         * @param node the node whose ancestors are iterated
-         * @param includeSelf whether the node itself is included in the iteration
-         * @return iterator over the ancestors
-         */
-        public static AxisIterator createAncestorIterator(AbstractNode node, boolean includeSelf) {
-            return new Navigator.AncestorEnumeration(node, includeSelf);
-        }
-    
-        /**
-         * Creates the iterator for the following axis.
-         *
-         * @param node the node to start from
-         * @return iterator over the nodes that follow the given node in document order
-         */
-        public static AxisIterator createFollowingIterator(AbstractNode node) {
-            return new FollowingIterator(node);
-        }
-    
-        /**
-         * Creates the iterator for the preceding axis.
-         *
-         * @param node the node to start from
-         * @return iterator over the nodes that precede the given node in document order
-         */
-        public static AxisIterator createPrecedingIterator(AbstractNode node) {
-            return new PrecedingIterator(node);
-        }
-
-            /**
-     * Creates an iterator that has no nodes.
-     *
-     * @return empty iterator
-     */
-    public static AxisIterator createEmptyIterator() {
-        return EmptyIterator.ofNodes();
-    }
-
-    /**
-     * Creates an iterator over a single node, used for the parent, self and attribute axes.
-     *
-     * @param node the only node of the iteration, may be {@code null}
-     * @return iterator over the given node
-     */
-    public static AxisIterator createSingleNodeIterator(NodeInfo node) {
-        return SingleNodeIterator.makeIterator(node);
-    }
-
-    /**
-     * Creates the iterator for the following-sibling axis.
-     *
-     * @param parent the parent of the current node
-     * @param indexAmongSiblings index of the current node among the children of the parent
-     * @return iterator over the siblings after the current node, empty if there are none
-     */
-    public static AxisIterator createFollowingSiblingsIterator(AbstractNode parent,
-            int indexAmongSiblings) {
-        final AxisIterator result;
-        final List<AbstractNode> siblings = parent.getChildren();
-        if (indexAmongSiblings == siblings.size() - 1) {
-            result = EmptyIterator.ofNodes();
-        }
-        else {
-            result = new ArrayIterator.OfNodes<>(
-                    siblings.subList(indexAmongSiblings + 1, siblings.size())
-                            .toArray(EMPTY_ABSTRACT_NODE_ARRAY));
-        }
-        return result;
-    }
-
-    /**
-     * Creates the iterator for the preceding-sibling axis.
-     *
-     * @param parent the parent of the current node
-     * @param indexAmongSiblings index of the current node among the children of the parent
-     * @return iterator over the siblings before the current node, empty if there are none
-     */
-    public static AxisIterator createPrecedingSiblingsIterator(AbstractNode parent,
-            int indexAmongSiblings) {
-        final AxisIterator result;
-        if (indexAmongSiblings == 0) {
-            result = EmptyIterator.ofNodes();
-        }
-        else {
-            result = new ReverseListIterator(Collections.unmodifiableList(
-                    parent.getChildren().subList(0, indexAmongSiblings)));
-        }
-        return result;
-    }
+    public abstract XpathAxisIterator create(AbstractNode node);
 
 }

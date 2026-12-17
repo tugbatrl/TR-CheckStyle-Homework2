@@ -26,7 +26,7 @@ import net.sf.saxon.tree.iter.AxisIterator;
 /**
  * Recursive-free implementation of the following axis iterator.
  */
-public class FollowingIterator implements AxisIterator {
+public class FollowingIterator implements XpathAxisIterator {
 
     /**
      * Ancestor axis iterator.

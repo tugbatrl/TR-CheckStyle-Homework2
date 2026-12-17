@@ -116,24 +116,24 @@ public abstract class AbstractRootNode extends AbstractNode {
      */
     @Override
     public AxisIterator iterateAxis(int axisNumber) {
-            return switch (axisNumber) {
+        return switch (axisNumber) {
             // New Factory
             case AxisInfo.ANCESTOR,
                  AxisInfo.PARENT,
                  AxisInfo.FOLLOWING,
                  AxisInfo.FOLLOWING_SIBLING,
                  AxisInfo.PRECEDING,
-                 AxisInfo.PRECEDING_SIBLING -> AxisIteratorFactory.createEmptyIterator();
+                 AxisInfo.PRECEDING_SIBLING -> AxisIteratorProvider.createEmptyIterator();
 
             case AxisInfo.ANCESTOR_OR_SELF,
-                 AxisInfo.SELF -> AxisIteratorFactory.createSingleNodeIterator(this);
+                 AxisInfo.SELF -> AxisIteratorProvider.createSingleNodeIterator(this);
 
-            case AxisInfo.CHILD -> AxisIteratorFactory.createChildIterator(this);
+            case AxisInfo.CHILD -> AxisIteratorProvider.createChildIterator(this);
 
-            case AxisInfo.DESCENDANT -> AxisIteratorFactory.createDescendantIterator(this);
+            case AxisInfo.DESCENDANT -> AxisIteratorProvider.createDescendantIterator(this);
 
             case AxisInfo.DESCENDANT_OR_SELF ->
-                AxisIteratorFactory.createDescendantOrSelfIterator(this);
+                AxisIteratorProvider.createDescendantOrSelfIterator(this);
 
             default -> throw throwUnsupportedOperationException();
         };

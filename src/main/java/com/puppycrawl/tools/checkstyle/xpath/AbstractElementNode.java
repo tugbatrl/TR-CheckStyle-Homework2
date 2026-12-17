@@ -192,27 +192,27 @@ public abstract class AbstractElementNode extends AbstractNode {
      */
     @Override
     public AxisIterator iterateAxis(int axisNumber) {
-            return switch (axisNumber) {
-                // New Factory
-                case AxisInfo.ANCESTOR -> AxisIteratorFactory.createAncestorIterator(this, false);
-                case AxisInfo.ANCESTOR_OR_SELF ->
-                AxisIteratorFactory.createAncestorIterator(this, true);
-                case AxisInfo.ATTRIBUTE ->
-                AxisIteratorFactory.createSingleNodeIterator(getAttributeNode());
-                case AxisInfo.CHILD -> AxisIteratorFactory.createChildIterator(this);
-                case AxisInfo.DESCENDANT -> AxisIteratorFactory.createDescendantIterator(this);
-                case AxisInfo.DESCENDANT_OR_SELF ->
-                AxisIteratorFactory.createDescendantOrSelfIterator(this);
-                case AxisInfo.PARENT -> AxisIteratorFactory.createSingleNodeIterator(parent);
-                case AxisInfo.SELF -> AxisIteratorFactory.createSingleNodeIterator(this);
-                case AxisInfo.FOLLOWING_SIBLING ->
-                AxisIteratorFactory.createFollowingSiblingsIterator(parent, indexAmongSiblings);
-                case AxisInfo.PRECEDING_SIBLING ->
-                AxisIteratorFactory.createPrecedingSiblingsIterator(parent, indexAmongSiblings);
-                case AxisInfo.FOLLOWING -> AxisIteratorFactory.createFollowingIterator(this);
-                case AxisInfo.PRECEDING -> AxisIteratorFactory.createPrecedingIterator(this);
-                default -> throw throwUnsupportedOperationException();
-                };
+        return switch (axisNumber) {
+            // New Factory
+            case AxisInfo.ANCESTOR -> AxisIteratorProvider.createAncestorIterator(this, false);
+            case AxisInfo.ANCESTOR_OR_SELF ->
+                AxisIteratorProvider.createAncestorIterator(this, true);
+            case AxisInfo.ATTRIBUTE ->
+                AxisIteratorProvider.createSingleNodeIterator(getAttributeNode());
+            case AxisInfo.CHILD -> AxisIteratorProvider.createChildIterator(this);
+            case AxisInfo.DESCENDANT -> AxisIteratorProvider.createDescendantIterator(this);
+            case AxisInfo.DESCENDANT_OR_SELF ->
+                AxisIteratorProvider.createDescendantOrSelfIterator(this);
+            case AxisInfo.PARENT -> AxisIteratorProvider.createSingleNodeIterator(parent);
+            case AxisInfo.SELF -> AxisIteratorProvider.createSingleNodeIterator(this);
+            case AxisInfo.FOLLOWING_SIBLING ->
+                AxisIteratorProvider.createFollowingSiblingsIterator(parent, indexAmongSiblings);
+            case AxisInfo.PRECEDING_SIBLING ->
+                AxisIteratorProvider.createPrecedingSiblingsIterator(parent, indexAmongSiblings);
+            case AxisInfo.FOLLOWING -> AxisIteratorProvider.createFollowingIterator(this);
+            case AxisInfo.PRECEDING -> AxisIteratorProvider.createPrecedingIterator(this);
+            default -> throw throwUnsupportedOperationException();
+        };
     }
 
 

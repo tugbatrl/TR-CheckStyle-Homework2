@@ -30,8 +30,7 @@ import net.sf.saxon.tree.iter.SingleNodeIterator;
 /**
  * Recursive-free implementation of the descendant axis iterator.
  */
-public class DescendantIterator implements AxisIterator {
-
+public class DescendantIterator implements XpathAxisIterator {
     /**
      * Enum defines starting node for iterator.
      */
