@@ -46,6 +46,18 @@ public class RegexpHeaderCheckTest extends AbstractModuleTestSupport {
     }
 
     /**
+     * New Strategy: returns the compiled regexps, which now live in the regexp strategy.
+     *
+     * @param instance the check instance
+     * @return the compiled regexps of the check's strategy
+     */
+    private static List<Pattern> getHeaderRegexps(RegexpHeaderCheck instance) {
+        final RegexpHeaderMatchStrategy strategy = TestUtil.getInternalState(
+                instance, "regexpStrategy", RegexpHeaderMatchStrategy.class);
+        return TestUtil.getInternalStateListPattern(strategy, "headerRegexps");
+    }
+
+    /**
      * Test of setHeader method, of class RegexpHeaderCheck.
      */
     @Test
@@ -55,8 +67,7 @@ public class RegexpHeaderCheckTest extends AbstractModuleTestSupport {
         // recreate for each test because multiple invocations fail
         final String header = null;
         instance.setHeader(header);
-        final List<Pattern> headerRegexps = TestUtil.getInternalStateListPattern(
-                instance, "headerRegexps");
+        final List<Pattern> headerRegexps = getHeaderRegexps(instance);
 
         assertWithMessage("When header is null regexps should not be set")
                 .that(headerRegexps)
@@ -73,8 +84,7 @@ public class RegexpHeaderCheckTest extends AbstractModuleTestSupport {
         // check empty string passes
         final String header = "";
         instance.setHeader(header);
-        final List<Pattern> headerRegexps = TestUtil.getInternalStateListPattern(
-                instance, "headerRegexps");
+        final List<Pattern> headerRegexps = getHeaderRegexps(instance);
 
         assertWithMessage("When header is empty regexps should not be set")
                 .that(headerRegexps)
@@ -91,8 +101,7 @@ public class RegexpHeaderCheckTest extends AbstractModuleTestSupport {
         // check valid header passes
         final String header = "abc.*";
         instance.setHeader(header);
-        final List<Pattern> headerRegexps = TestUtil.getInternalStateListPattern(
-                instance, "headerRegexps");
+        final List<Pattern> headerRegexps = getHeaderRegexps(instance);
         assertWithMessage("Expected one pattern")
             .that(headerRegexps.size())
             .isEqualTo(1);
