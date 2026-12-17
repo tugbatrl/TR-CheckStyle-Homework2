@@ -19,20 +19,19 @@
 
 package com.puppycrawl.tools.checkstyle.checks.header;
 
-import static com.google.common.truth.Truth.assertWithMessage;
-import static com.puppycrawl.tools.checkstyle.checks.header.RegexpHeaderCheck.MSG_HEADER_MISMATCH;
-import static com.puppycrawl.tools.checkstyle.checks.header.RegexpHeaderCheck.MSG_HEADER_MISSING;
-import static com.puppycrawl.tools.checkstyle.internal.utils.TestUtil.getExpectedThrowable;
-
 import java.util.List;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 
+import static com.google.common.truth.Truth.assertWithMessage;
 import com.puppycrawl.tools.checkstyle.AbstractModuleTestSupport;
 import com.puppycrawl.tools.checkstyle.DefaultConfiguration;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
+import static com.puppycrawl.tools.checkstyle.checks.header.RegexpHeaderCheck.MSG_HEADER_MISMATCH;
+import static com.puppycrawl.tools.checkstyle.checks.header.RegexpHeaderCheck.MSG_HEADER_MISSING;
 import com.puppycrawl.tools.checkstyle.internal.utils.TestUtil;
+import static com.puppycrawl.tools.checkstyle.internal.utils.TestUtil.getExpectedThrowable;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtil;
 
 /**
@@ -43,6 +42,18 @@ public class RegexpHeaderCheckTest extends AbstractModuleTestSupport {
     @Override
     public String getPackageLocation() {
         return "com/puppycrawl/tools/checkstyle/checks/header/regexpheader";
+    }
+    
+    /**
+     * New Strategy: returns the compiled regexps, which now live in the regexp strategy.
+     *
+     * @param instance the check instance
+     * @return the compiled regexps of the check's strategy
+     */
+    private static List<Pattern> getHeaderRegexps(RegexpHeaderCheck instance) {
+        final RegexpHeaderMatchStrategy strategy = TestUtil.getInternalState(
+                instance, "regexpStrategy", RegexpHeaderMatchStrategy.class);
+        return TestUtil.getInternalStateListPattern(strategy, "headerRegexps");
     }
 
     /**
@@ -55,8 +66,7 @@ public class RegexpHeaderCheckTest extends AbstractModuleTestSupport {
         // recreate for each test because multiple invocations fail
         final String header = null;
         instance.setHeader(header);
-        final List<Pattern> headerRegexps = TestUtil.getInternalStateListPattern(
-                instance, "headerRegexps");
+        final List<Pattern> headerRegexps = getHeaderRegexps(instance);
 
         assertWithMessage("When header is null regexps should not be set")
                 .that(headerRegexps)
@@ -73,8 +83,7 @@ public class RegexpHeaderCheckTest extends AbstractModuleTestSupport {
         // check empty string passes
         final String header = "";
         instance.setHeader(header);
-        final List<Pattern> headerRegexps = TestUtil.getInternalStateListPattern(
-                instance, "headerRegexps");
+        final List<Pattern> headerRegexps = getHeaderRegexps(instance);
 
         assertWithMessage("When header is empty regexps should not be set")
                 .that(headerRegexps)
@@ -91,8 +100,7 @@ public class RegexpHeaderCheckTest extends AbstractModuleTestSupport {
         // check valid header passes
         final String header = "abc.*";
         instance.setHeader(header);
-        final List<Pattern> headerRegexps = TestUtil.getInternalStateListPattern(
-                instance, "headerRegexps");
+        final List<Pattern> headerRegexps = getHeaderRegexps(instance);
         assertWithMessage("Expected one pattern")
             .that(headerRegexps.size())
             .isEqualTo(1);
