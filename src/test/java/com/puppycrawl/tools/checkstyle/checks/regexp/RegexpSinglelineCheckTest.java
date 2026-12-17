@@ -113,11 +113,9 @@ public class RegexpSinglelineCheckTest extends AbstractModuleTestSupport {
     public void testStateIsBeingReset() throws Exception {
         final String illegal = "System\\.(out)|(err)\\.print(ln)?\\(";
         final TestLoggingReporter reporter = new TestLoggingReporter();
-        final DetectorOptions detectorOptions = DetectorOptions.newBuilder()
-                .reporter(reporter)
-                .format(illegal)
-                .maximum(1)
-                .build();
+        // New Factory
+        final DetectorOptions detectorOptions = new SinglelineDetectorOptionsFactory()
+                .createOptions(reporter, illegal, "", 0, 1, false);
 
         final SinglelineDetector detector =
                 new SinglelineDetector(detectorOptions,

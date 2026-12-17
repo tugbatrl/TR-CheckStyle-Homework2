@@ -135,11 +135,9 @@ public class RegexpMultilineCheckTest extends AbstractModuleTestSupport {
     @Test
     public void testStateIsBeingReset() throws Exception {
         final TestLoggingReporter reporter = new TestLoggingReporter();
-        final DetectorOptions detectorOptions = DetectorOptions.newBuilder()
-                .reporter(reporter)
-                .format("\\r")
-                .maximum(1)
-                .build();
+        // New Factory
+        final DetectorOptions detectorOptions = new MultilineDetectorOptionsFactory(0)
+                .createOptions(reporter, "\\r", "", 0, 1, false);
 
         final MultilineDetector detector =
                 new MultilineDetector(detectorOptions,

@@ -97,15 +97,9 @@ public class RegexpSinglelineJavaCheck extends AbstractCheck {
             suppressor = new CommentSuppressor(getFileContents());
         }
 
-        final DetectorOptions options = DetectorOptions.newBuilder()
-            .reporter(this)
-            .suppressor(suppressor)
-            .format(format)
-            .message(message)
-            .minimum(minimum)
-            .maximum(maximum)
-            .ignoreCase(ignoreCase)
-            .build();
+        // New Factory
+        final DetectorOptions options = new SinglelineJavaDetectorOptionsFactory(suppressor)
+            .createOptions(this, format, message, minimum, maximum, ignoreCase);
         final SinglelineDetector detector = new SinglelineDetector(options,
                 MSG_REGEXP_EXCEEDED, MSG_REGEXP_MINIMUM);
         detector.processLines(getFileContents().getText());

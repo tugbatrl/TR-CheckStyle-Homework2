@@ -76,14 +76,9 @@ public class RegexpSinglelineCheck extends AbstractFileSetCheck {
 
     @Override
     public void beginProcessing(String charset) {
-        final DetectorOptions options = DetectorOptions.newBuilder()
-            .reporter(this)
-            .format(format)
-            .message(message)
-            .minimum(minimum)
-            .maximum(maximum)
-            .ignoreCase(ignoreCase)
-            .build();
+        // New Factory
+        final DetectorOptions options = new SinglelineDetectorOptionsFactory()
+            .createOptions(this, format, message, minimum, maximum, ignoreCase);
         detector = new SinglelineDetector(options,
                 MSG_REGEXP_EXCEEDED, MSG_REGEXP_MINIMUM);
     }
