@@ -19,11 +19,9 @@
 
 package com.puppycrawl.tools.checkstyle.checks.header;
 
-import java.io.File;
 import java.util.BitSet;
 
 import com.puppycrawl.tools.checkstyle.StatelessCheck;
-import com.puppycrawl.tools.checkstyle.api.FileText;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
 /**
@@ -57,37 +55,28 @@ public class HeaderCheck extends AbstractHeaderCheck {
      */
     public static final String MSG_MISMATCH = "header.mismatch";
 
-    /** Specifies the line numbers to ignore when matching lines in a content of headerFile. */
+       /** Specifies the line numbers to ignore when matching lines in a content of headerFile. */
     private BitSet ignoreLines = new BitSet();
+
+    /** New Strategy: the concrete strategy that compares header lines literally. */
+    private final LiteralHeaderMatchStrategy literalStrategy;
 
     /**
      * Creates a new {@code HeaderCheck} instance.
+     * New Strategy: this check uses the literal header matching strategy.
      */
     public HeaderCheck() {
-        // no code by default
+        this(new LiteralHeaderMatchStrategy());
     }
 
     /**
-     * Returns true if lineNo is header lines or false.
+     * Creates a new {@code HeaderCheck} instance with the given strategy.
      *
-     * @param lineNo a line number
-     * @return if {@code lineNo} is one of the ignored header lines.
+     * @param literalStrategy the literal header matching strategy
      */
-    private boolean isIgnoreLine(int lineNo) {
-        return ignoreLines.get(lineNo);
-    }
-
-    /**
-     * Checks if a code line matches the required header line.
-     *
-     * @param lineNumber the line number to check against the header
-     * @param line the line contents
-     * @return true if and only if the line matches the required header line
-     */
-    private boolean isMatch(int lineNumber, String line) {
-        // skip lines we are meant to ignore
-        return isIgnoreLine(lineNumber + 1)
-            || getHeaderLines().get(lineNumber).equals(line);
+    private HeaderCheck(LiteralHeaderMatchStrategy literalStrategy) {
+        super(literalStrategy);
+        this.literalStrategy = literalStrategy;
     }
 
     /**
@@ -99,26 +88,8 @@ public class HeaderCheck extends AbstractHeaderCheck {
      */
     public void setIgnoreLines(int... lines) {
         ignoreLines = TokenUtil.asBitSet(lines);
-    }
-
-    @Override
-    protected void processFiltered(File file, FileText fileText) {
-        if (getHeaderLines().size() > fileText.size()) {
-            log(1, MSG_MISSING);
-        }
-        else {
-            for (int i = 0; i < getHeaderLines().size(); i++) {
-                if (!isMatch(i, fileText.get(i))) {
-                    log(i + 1, MSG_MISMATCH, getHeaderLines().get(i));
-                    break;
-                }
-            }
-        }
-    }
-
-    @Override
-    protected void postProcessHeaderLines() {
-        // no code
+        // New Strategy: pass the setting to the strategy
+        literalStrategy.setIgnoreLines(ignoreLines);
     }
 
 }
