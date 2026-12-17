@@ -20,6 +20,7 @@
 package com.puppycrawl.tools.checkstyle.checks.header;
 
 import java.io.BufferedInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
@@ -38,11 +39,14 @@ import com.puppycrawl.tools.checkstyle.XdocsPropertyType;
 import com.puppycrawl.tools.checkstyle.api.AbstractFileSetCheck;
 import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 import com.puppycrawl.tools.checkstyle.api.ExternalResourceHolder;
+import com.puppycrawl.tools.checkstyle.api.FileText;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtil;
 
 /**
  * Abstract super class for header checks.
  * Provides support for header and headerFile properties.
+ * New Strategy: this class is the Context of the Strategy pattern. The header
+ * matching algorithm is delegated to a {@link HeaderMatchStrategy}.
  */
 public abstract class AbstractHeaderCheck extends AbstractFileSetCheck
     implements ExternalResourceHolder {
@@ -60,18 +64,18 @@ public abstract class AbstractHeaderCheck extends AbstractFileSetCheck
     @XdocsPropertyType(PropertyType.STRING)
     private Charset charset;
 
-    /**
-     * Creates a new {@code AbstractHeaderCheck} instance.
-     */
-    protected AbstractHeaderCheck() {
-        // no code by default
-    }
+    /** New Strategy: the header matching algorithm used by this check. */
+    private final HeaderMatchStrategy headerMatchStrategy;
 
     /**
-     * Hook method for post-processing header lines.
-     * This implementation does nothing.
+     * Creates a new {@code AbstractHeaderCheck} instance.
+     * New Strategy: the subclass chooses the header matching strategy.
+     *
+     * @param headerMatchStrategy the header matching algorithm to use
      */
-    protected abstract void postProcessHeaderLines();
+    protected AbstractHeaderCheck(HeaderMatchStrategy headerMatchStrategy) {
+        this.headerMatchStrategy = headerMatchStrategy;
+    }
 
     /**
      * Return the header lines to check against.
@@ -191,8 +195,19 @@ public abstract class AbstractHeaderCheck extends AbstractFileSetCheck
                     readerLines.add(line);
                 }
             } while (line != null);
-            postProcessHeaderLines();
+            // New Strategy: let the strategy prepare the loaded header lines
+            headerMatchStrategy.prepareHeader(getHeaderLines());
         }
+    }
+    /**
+     * New Strategy: delegates the header check of a file to the strategy.
+     *
+     * @param file the file to be processed
+     * @param fileText the contents of the file
+     */
+    @Override
+    protected final void processFiltered(File file, FileText fileText) {
+        headerMatchStrategy.checkHeader(this, fileText, getHeaderLines());
     }
 
     @Override

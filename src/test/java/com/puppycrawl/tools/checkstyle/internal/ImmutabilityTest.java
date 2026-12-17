@@ -141,6 +141,9 @@ public class ImmutabilityTest {
         "com.puppycrawl.tools.checkstyle.checks.coding.InnerAssignmentCheck"
             + ".LOOP_IDIOM_IGNORED_PARENTS",
         "com.puppycrawl.tools.checkstyle.checks.coding.MatchXpathCheck.xpathExpression",
+        // New Strategy: strategy objects hold only configuration, so the checks stay stateless
+        "com.puppycrawl.tools.checkstyle.checks.header.HeaderCheck.literalStrategy",
+        "com.puppycrawl.tools.checkstyle.checks.header.RegexpHeaderCheck.regexpStrategy",
         "com.puppycrawl.tools.checkstyle.checks.javadoc.AtclauseOrderCheck.DEFAULT_ORDER",
         "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocBlockTagLocationCheck.DEFAULT_TAGS",
         "com.puppycrawl.tools.checkstyle.checks.modifier.ModifierOrderCheck.JLS_ORDER",
