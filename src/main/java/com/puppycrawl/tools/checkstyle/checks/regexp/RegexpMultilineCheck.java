@@ -83,15 +83,10 @@ public class RegexpMultilineCheck extends AbstractFileSetCheck {
 
     @Override
     public void beginProcessing(String charset) {
-        final DetectorOptions options = DetectorOptions.newBuilder()
-            .reporter(this)
-            .compileFlags(getRegexCompileFlags())
-            .format(format)
-            .message(message)
-            .minimum(minimum)
-            .maximum(maximum)
-            .ignoreCase(ignoreCase)
-            .build();
+        // New Factory
+        final DetectorOptions options =
+            new MultilineDetectorOptionsFactory(getRegexCompileFlags())
+                .createOptions(this, format, message, minimum, maximum, ignoreCase);
         detector = new MultilineDetector(options,
                 MSG_REGEXP_EXCEEDED, MSG_REGEXP_MINIMUM,
                 MSG_EMPTY, MSG_STACKOVERFLOW);
