@@ -77,7 +77,8 @@ import com.puppycrawl.tools.checkstyle.utils.ScopeUtil;
  */
 @FileStatefulCheck
 public class CyclomaticComplexityCheck
-    extends AbstractCheck {
+    extends AbstractCheck
+    implements TimedElement { // New Visitor
 
     /**
      * A key is pointing to the warning message text in "messages.properties"
@@ -102,6 +103,10 @@ public class CyclomaticComplexityCheck
 
     /** Specify the maximum threshold allowed. */
     private int max = DEFAULT_COMPLEXITY_VALUE;
+
+    // New Visitor
+    /** Time spent in this check, summed over all files of one run. */
+    private long elapsedNanos;
 
     /**
      * Creates a new {@code CyclomaticComplexityCheck} instance.
@@ -271,4 +276,21 @@ public class CyclomaticComplexityCheck
         pushValue();
     }
 
+    // New Visitor
+    @Override
+    public final void addElapsedNanos(long nanos) {
+        elapsedNanos += nanos;
+    }
+
+    // New Visitor
+    @Override
+    public final long getElapsedNanos() {
+        return elapsedNanos;
+    }
+
+    // New Visitor
+    @Override
+    public final void accept(TimedCheckVisitor visitor) {
+        visitor.visit(this);
+    }
 }

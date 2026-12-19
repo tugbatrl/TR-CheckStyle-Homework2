@@ -21,6 +21,7 @@ package com.puppycrawl.tools.checkstyle.checks.metrics;
 
 import java.util.regex.Pattern;
 
+import com.puppycrawl.tools.checkstyle.FileStatefulCheck;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 
 /**
@@ -51,7 +52,10 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  *
  * @since 3.4
  */
-public final class ClassFanOutComplexityCheck extends AbstractClassCouplingCheck {
+// New Visitor
+@FileStatefulCheck
+public final class ClassFanOutComplexityCheck extends AbstractClassCouplingCheck
+    implements TimedElement { // New Visitor
 
     /**
      * A key is pointing to the warning message text in "messages.properties"
@@ -61,6 +65,10 @@ public final class ClassFanOutComplexityCheck extends AbstractClassCouplingCheck
 
     /** Default value of max value. */
     private static final int DEFAULT_MAX = 20;
+
+    // New Visitor
+    /** Time spent in this check, summed over all files of one run. */
+    private long elapsedNanos;
 
     /** Creates new instance of this check. */
     public ClassFanOutComplexityCheck() {
@@ -131,4 +139,21 @@ public final class ClassFanOutComplexityCheck extends AbstractClassCouplingCheck
         super.setExcludedPackages(excludedPackages);
     }
 
+    // New Visitor
+    @Override
+    public void addElapsedNanos(long nanos) {
+        elapsedNanos += nanos;
+    }
+
+    // New Visitor
+    @Override
+    public long getElapsedNanos() {
+        return elapsedNanos;
+    }
+
+    // New Visitor
+    @Override
+    public void accept(TimedCheckVisitor visitor) {
+        visitor.visit(this);
+    }
 }

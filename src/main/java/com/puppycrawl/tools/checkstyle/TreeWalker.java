@@ -44,6 +44,10 @@ import com.puppycrawl.tools.checkstyle.api.FileContents;
 import com.puppycrawl.tools.checkstyle.api.FileText;
 import com.puppycrawl.tools.checkstyle.api.SeverityLevel;
 import com.puppycrawl.tools.checkstyle.api.Violation;
+import com.puppycrawl.tools.checkstyle.checks.metrics.TimedCheckVisitor;
+import com.puppycrawl.tools.checkstyle.checks.metrics.TimedElement;
+import com.puppycrawl.tools.checkstyle.checks.metrics.TimedElementRegistry;
+import com.puppycrawl.tools.checkstyle.checks.metrics.TotalTimeVisitor;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
 /**
@@ -76,6 +80,10 @@ public final class TreeWalker extends AbstractFileSetCheck implements ExternalRe
 
     /** The sorted set of violations. */
     private final SortedSet<Violation> violations = new TreeSet<>();
+
+    // New Visitor
+    /** Checks whose execution time is measured. */
+    private final TimedElementRegistry timedElements = new TimedElementRegistry();
 
     /** Context of child components. */
     private Context childContext;
@@ -158,6 +166,10 @@ public final class TreeWalker extends AbstractFileSetCheck implements ExternalRe
             case AbstractCheck check -> {
                 check.init();
                 registerCheck(check);
+                // New Visitor
+                if (check instanceof TimedElement element) {
+                    timedElements.add(element);
+                }
             }
             case TreeWalkerFilter filter -> filters.add(filter);
             case null, default -> throw new CheckstyleException(
@@ -342,9 +354,12 @@ public final class TreeWalker extends AbstractFileSetCheck implements ExternalRe
         }
 
         for (AbstractCheck check : checks) {
+            // New Visitor
+            final long start = System.nanoTime();
             check.setFileContents(contents);
             check.clearViolations();
             check.beginTree(rootAST);
+            addElapsedTime(check, start);
         }
     }
 
@@ -365,7 +380,10 @@ public final class TreeWalker extends AbstractFileSetCheck implements ExternalRe
         }
 
         for (AbstractCheck check : checks) {
+            // New Visitor
+            final long start = System.nanoTime();
             check.finishTree(rootAST);
+            addElapsedTime(check, start);
             violations.addAll(check.getViolations());
         }
     }
@@ -381,7 +399,10 @@ public final class TreeWalker extends AbstractFileSetCheck implements ExternalRe
 
         if (visitors != null) {
             for (AbstractCheck check : visitors) {
+                // New Visitor
+                final long start = System.nanoTime();
                 check.visitToken(ast);
+                addElapsedTime(check, start);
             }
         }
     }
@@ -398,7 +419,10 @@ public final class TreeWalker extends AbstractFileSetCheck implements ExternalRe
 
         if (visitors != null) {
             for (AbstractCheck check : visitors) {
+                // New Visitor
+                final long start = System.nanoTime();
                 check.leaveToken(ast);
+                addElapsedTime(check, start);
             }
         }
     }
@@ -423,6 +447,29 @@ public final class TreeWalker extends AbstractFileSetCheck implements ExternalRe
             visitors = tokenToOrdinaryChecks.get(tokenId);
         }
         return visitors;
+    }
+
+    // New Visitor
+    /**
+     * Adds the time passed since the start to the check, if the check is timed.
+     *
+     * @param check the check that has just run
+     * @param start start time in nanoseconds
+     */
+    private static void addElapsedTime(AbstractCheck check, long start) {
+        if (check instanceof TimedElement element) {
+            element.addElapsedNanos(System.nanoTime() - start);
+        }
+    }
+
+    // New Visitor
+    @Override
+    public void finishProcessing() {
+        if (!timedElements.isEmpty()) {
+            final TimedCheckVisitor visitor = new TotalTimeVisitor();
+            timedElements.accept(visitor);
+            System.out.print(visitor.getReport());
+        }
     }
 
     @Override

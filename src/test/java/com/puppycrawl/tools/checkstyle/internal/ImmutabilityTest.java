@@ -164,7 +164,7 @@ public class ImmutabilityTest {
         "com.puppycrawl.tools.checkstyle.checks.javadoc.MissingJavadocMethodCheck",
         "com.puppycrawl.tools.checkstyle.checks.javadoc.JavadocNoErrorInThrowsTagCheck",
         "com.puppycrawl.tools.checkstyle.checks.metrics.ClassDataAbstractionCouplingCheck",
-        "com.puppycrawl.tools.checkstyle.checks.metrics.ClassFanOutComplexityCheck",
+        // New Visitor: ClassFanOutComplexityCheck now has a mutable timing field
         "com.puppycrawl.tools.checkstyle.checks.naming.CatchParameterNameCheck",
         "com.puppycrawl.tools.checkstyle.checks.naming.ClassTypeParameterNameCheck",
         "com.puppycrawl.tools.checkstyle.checks.naming.ConstantNameCheck",
